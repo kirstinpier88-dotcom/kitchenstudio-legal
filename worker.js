@@ -51,6 +51,8 @@ const SHARE_CARD_URL = `${SUPABASE_URL}/functions/v1/share-card`;
 export const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
 
 const SHARE_PATH = /^\/(r|c)\/([a-f0-9]{32})\/?$/;
+// Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
+const NAMED_PATH = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/([A-Za-z0-9._-]{1,80})\/?$/;
 const PAGE_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 
 export default {
@@ -60,6 +62,7 @@ export default {
     // Everything that isn't a share page: the plain files, exactly as before.
     if (!/^\/(r|c)\//.test(url.pathname)) return env.ASSETS.fetch(request);
     const match = SHARE_PATH.exec(url.pathname);
+    const named = match ? null : NAMED_PATH.exec(url.pathname);
     const letter = match ? match[1] : url.pathname.startsWith('/c/') ? 'c' : 'r';
     // The share page itself (r/index.html or c/index.html), whatever the code.
     const page = await env.ASSETS.fetch(new Request(new URL(`/${letter}/`, url), request));
@@ -68,12 +71,16 @@ export default {
     // Previews change when the cook edits the recipe; keep them fresh.
     headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     const plain = new Response(page.body, { status: page.status, headers });
-    if (!match || !page.ok || request.method !== 'GET') return plain;
+    if ((!match && !named) || !page.ok || request.method !== 'GET') return plain;
 
-    const share = await readShare(match[2], ctx).catch(() => null);
     const kind = letter === 'r' ? 'recipe' : 'cookbook';
+    const share = await (match
+      ? readShare(match[2], ctx)
+      : readShareByName({ p_username: named[2].toLowerCase(), p_kind: kind, p_id: decodeURIComponent(named[3]) }, ctx)
+    ).catch(() => null);
     if (!share || share.kind !== kind) return plain;
-    const preview = previewFor(share, match[2]);
+    // A readable link uses the code the share came back with (the card image is made by code).
+    const preview = previewFor(share, match ? match[2] : share.token);
     if (!preview) return plain;
 
     return new HTMLRewriter()
@@ -104,6 +111,24 @@ async function readShare(token, ctx) {
     method: 'POST',
     headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_token: token }),
+  });
+  if (!res.ok) return null;
+  const share = await res.json();
+  if (!share || typeof share !== 'object') return null;
+  ctx.waitUntil(cache.put(key, new Response(JSON.stringify(share), { headers: { 'Cache-Control': 'max-age=60' } })));
+  return share;
+}
+
+/** The same, for a readable link: by the cook's username and the recipe or cookbook ID. */
+async function readShareByName(args, ctx) {
+  const cache = caches.default;
+  const key = new Request(`https://share-preview.cache/n/${args.p_kind}/${args.p_username}/${encodeURIComponent(args.p_id)}`);
+  const hit = await cache.match(key);
+  if (hit) return hit.json();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_share_link_by_name`, {
+    method: 'POST',
+    headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
   });
   if (!res.ok) return null;
   const share = await res.json();

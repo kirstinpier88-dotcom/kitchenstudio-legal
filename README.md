@@ -17,6 +17,9 @@ GitHub Pages republishes the page automatically within a few minutes.
 - `share/share.js` reads the share by its code from Kitchen Studio's database (the
   `get_share_link` function, Kitchen Studio Dev) using the publishable key, which is public by
   design. It shows the text only as text, has no trackers, and sends nothing anywhere else.
+- Readable links (2026-11-30): `https://kitchenstudioapp.co/r/<username>/<recipe id>` and
+  `/c/<username>/<cookbook id>`. The page reads them with `get_share_link_by_name`, which finds the
+  same live share and answers exactly like `get_share_link`. Code links keep working.
 - "Open in Kitchen Studio" opens `cookbook://r/<code>` or `cookbook://c/<code>` in the app.
 - The app side lives in the private app repo (`utils/share-links.ts`).
 
