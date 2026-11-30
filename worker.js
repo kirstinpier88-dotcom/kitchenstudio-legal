@@ -1,4 +1,5 @@
 // Kitchen Studio share links: link previews with the recipe's name and photo (Kay, 2026-11-26).
+// A cookbook link shows the sharer's book and profile photo instead (Kay, 2026-11-30).
 //
 // Messages, WhatsApp and the like build a link preview from the page's Open Graph tags, and they
 // don't run the page's script. So for /r/<code> and /c/<code> this small Worker reads the share
@@ -42,6 +43,13 @@ async function appleFile(request, env) {
   });
 }
 
+// The picture for a cookbook link: their book with their profile photo (Kay, 2026-11-30). Drawn by
+// the share-card function (app repo supabase/functions/share-card) from the same public share.
+const SHARE_CARD_URL = `${SUPABASE_URL}/functions/v1/share-card`;
+
+/** Said wherever a cookbook link shows (Kay, 2026-11-30). */
+export const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
+
 const SHARE_PATH = /^\/(r|c)\/([a-f0-9]{32})\/?$/;
 const PAGE_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 
@@ -65,7 +73,7 @@ export default {
     const share = await readShare(match[2], ctx).catch(() => null);
     const kind = letter === 'r' ? 'recipe' : 'cookbook';
     if (!share || share.kind !== kind) return plain;
-    const preview = previewFor(share);
+    const preview = previewFor(share, match[2]);
     if (!preview) return plain;
 
     return new HTMLRewriter()
@@ -114,7 +122,7 @@ function photoUrl(photo) {
   return /^https:\/\/[^\s"<>]+$/i.test(uri) && uri.length < 2000 ? uri : '';
 }
 
-export function previewFor(share) {
+export function previewFor(share, token) {
   const who = text(share.sharer_name, 80) || 'A friend';
   if (share.kind === 'recipe') {
     const recipe = (share.payload && share.payload.recipe) || {};
@@ -125,11 +133,11 @@ export function previewFor(share) {
   const name = text(share.cookbook_name, 120) || 'A cookbook';
   const recipes = Array.isArray(share.payload && share.payload.recipes) ? share.payload.recipes : [];
   const count = recipes.filter((r) => r && text(r.title, 1)).length;
-  const first = recipes.map((r) => photoUrl(r && r.photo)).find(Boolean) || '';
+  // Never a recipe photo for a whole cookbook (Kay, 2026-11-30): their book and profile photo.
   return {
     title: name,
-    description: `${who} shared their cookbook · ${count === 1 ? '1 recipe' : `${count} recipes`}`,
-    image: first,
+    description: `${who} shared their cookbook · ${count === 1 ? '1 recipe' : `${count} recipes`}. ${LIBRARY_NOTE}`,
+    image: /^[a-f0-9]{32}$/.test(token || '') ? `${SHARE_CARD_URL}?t=${token}` : '',
   };
 }
 

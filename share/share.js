@@ -58,7 +58,7 @@
       'p',
       kind === 'recipe'
         ? 'Opening it adds this recipe to your Kitchen Studio cookbook. Kitchen Studio is an iPhone app in testing and isn’t in the App Store yet. You can still cook from the recipe on this page.'
-        : 'Opening it puts this cookbook on your Shared shelf in Kitchen Studio. Kitchen Studio is an iPhone app in testing and isn’t in the App Store yet.',
+        : 'Opening it adds this cookbook to your library in Kitchen Studio. It won’t change your own cookbook. Kitchen Studio is an iPhone app in testing and isn’t in the App Store yet.',
       'note'
     );
   }
@@ -122,6 +122,13 @@
     main.textContent = '';
     main.appendChild(el('p', (link.sharer_name || 'A friend') + ' shared their cookbook', 'from'));
     main.appendChild(el('h1', name));
+    // Their book and profile photo, the same picture as the link preview (Kay, 2026-11-30).
+    var card = el('img', null, 'photo');
+    card.src = SUPABASE_URL + '/functions/v1/share-card?t=' + token;
+    card.alt = '';
+    card.referrerPolicy = 'no-referrer';
+    card.onerror = function () { card.remove(); };
+    main.appendChild(card);
     main.appendChild(el('p', recipes.length === 1 ? '1 recipe' : recipes.length + ' recipes', 'facts'));
     main.appendChild(openButton(token));
     main.appendChild(appNote());
