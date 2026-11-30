@@ -79,7 +79,8 @@ export default {
       : readShareByName({ p_username: named[2].toLowerCase(), p_kind: kind, p_id: decodeURIComponent(named[3]) }, ctx)
     ).catch(() => null);
     if (!share || share.kind !== kind) return plain;
-    const preview = previewFor(share, match[2]);
+    // A readable link uses the code the share came back with (the card image is made by code).
+    const preview = previewFor(share, match ? match[2] : share.token);
     if (!preview) return plain;
 
     return new HTMLRewriter()
