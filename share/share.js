@@ -9,6 +9,12 @@
   var SUPABASE_URL = 'https://hkomjgcujhnuasrmbjxw.supabase.co';
   var PUBLISHABLE_KEY = 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0';
 
+  // The App Store page (app id 6835121412). Kitchen Studio is only in TestFlight for now, so the
+  // button says "Coming soon" and goes nowhere. On launch day set this to true: the button then
+  // reads "Get Kitchen Studio on the App Store" and opens the App Store (Kay, 2026-11-30).
+  var APP_STORE_LIVE = false;
+  var APP_STORE_URL = 'https://apps.apple.com/app/id6835121412';
+
   var kind = document.body.getAttribute('data-kind') === 'cookbook' ? 'cookbook' : 'recipe';
   var main = document.getElementById('share');
 
@@ -57,6 +63,7 @@
   function openButton(token) {
     var a = el('a', 'Open in Kitchen Studio', 'open');
     a.href = 'cookbook://' + (kind === 'recipe' ? 'r' : 'c') + '/' + token;
+    watchOpen(a);
     return a;
   }
 
@@ -64,10 +71,51 @@
     return el(
       'p',
       kind === 'recipe'
-        ? 'Opening it adds this recipe to your Kitchen Studio cookbook. Kitchen Studio is an iPhone app in testing and isn’t in the App Store yet. You can still cook from the recipe on this page.'
-        : 'Opening it adds this cookbook to your library in Kitchen Studio. It won’t change your own cookbook. Kitchen Studio is an iPhone app in testing and isn’t in the App Store yet.',
+        ? 'Opening it adds this recipe to your Kitchen Studio cookbook. You can also cook from it right here.'
+        : 'Opening it adds this cookbook to your library in Kitchen Studio. It won’t change your own cookbook.',
       'note'
     );
+  }
+
+  // For someone who doesn't have the app yet (Kay, 2026-11-30): get it from the App Store, then tap
+  // the same link again. With the app installed, the link opens straight in the app, and someone
+  // new keeps the recipe or cookbook waiting while they set up their cookbook.
+  function getApp() {
+    var box = el('section', null, 'get-app');
+    box.id = 'get-app';
+    box.appendChild(el('h2', 'Don’t have Kitchen Studio yet?'));
+    var button;
+    if (APP_STORE_LIVE) {
+      button = el('a', 'Get Kitchen Studio on the App Store', 'store');
+      button.href = APP_STORE_URL;
+    } else {
+      button = el('span', 'Coming soon to the App Store', 'store soon');
+    }
+    box.appendChild(button);
+    box.appendChild(
+      el(
+        'p',
+        (APP_STORE_LIVE ? 'Kitchen Studio is an iPhone app. ' : 'Kitchen Studio is an iPhone app in testing. ') +
+          'Once it’s on your phone, come back and tap your link again. ' +
+          (kind === 'recipe' ? 'The recipe opens right in the app.' : 'The cookbook opens right in the app.'),
+        'note'
+      )
+    );
+    return box;
+  }
+
+  // If the Open button didn't leave the page, the app probably isn't on this phone: point to the
+  // App Store box instead.
+  function watchOpen(a) {
+    a.addEventListener('click', function () {
+      setTimeout(function () {
+        if (document.visibilityState !== 'visible') return;
+        var box = document.getElementById('get-app');
+        if (!box) return;
+        box.classList.add('nudge');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1600);
+    });
   }
 
   function facts(r) {
@@ -102,6 +150,7 @@
     if (f) main.appendChild(el('p', f, 'facts'));
     main.appendChild(openButton(token));
     main.appendChild(appNote());
+    main.appendChild(getApp());
     if (Array.isArray(r.ingredients) && r.ingredients.length) {
       main.appendChild(el('h2', 'Ingredients'));
       main.appendChild(list('ul', r.ingredients));
@@ -139,6 +188,7 @@
     main.appendChild(el('p', recipes.length === 1 ? '1 recipe' : recipes.length + ' recipes', 'facts'));
     main.appendChild(openButton(token));
     main.appendChild(appNote());
+    main.appendChild(getApp());
     recipes.forEach(function (r) {
       var card = el('div', null, 'card');
       card.appendChild(el('strong', r.title.trim()));

@@ -48,7 +48,7 @@ async function appleFile(request, env) {
 const SHARE_CARD_URL = `${SUPABASE_URL}/functions/v1/share-card`;
 
 /** Said wherever a cookbook link shows (Kay, 2026-11-30). */
-export const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
+const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
 
 const SHARE_PATH = /^\/(r|c)\/([a-f0-9]{32})\/?$/;
 // Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
@@ -70,7 +70,8 @@ export default {
     for (const [k, v] of Object.entries(PAGE_HEADERS)) headers.set(k, v);
     // Previews change when the cook edits the recipe; keep them fresh.
     headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-    const plain = new Response(page.body, { status: page.status, headers });
+    const banner = smartBanner(url, Boolean(match || named));
+    const plain = banner.transform(new Response(page.body, { status: page.status, headers }));
     if ((!match && !named) || !page.ok || request.method !== 'GET') return plain;
 
     const kind = letter === 'r' ? 'recipe' : 'cookbook';
@@ -135,6 +136,31 @@ async function readShareByName(args, ctx) {
   if (!share || typeof share !== 'object') return null;
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(share), { headers: { 'Cache-Control': 'max-age=60' } })));
   return share;
+}
+
+/**
+ * Safari's App Store banner on iPhone (Kay, 2026-11-30: someone without the app should be sent to
+ * the App Store). The page already names the app; for a complete share link this adds
+ * app-argument=<this link>, so "Open" on the banner hands the link to the app. Only for links
+ * that match the share patterns, so the value never holds anything odd (no commas or quotes).
+ */
+function bannerContent(url, valid) {
+  const base = 'app-id=6835121412';
+  return valid ? `${base}, app-argument=${url.origin}${url.pathname}` : base;
+}
+
+function smartBanner(url, valid) {
+  const content = bannerContent(url, valid);
+  return (
+    new HTMLRewriter()
+      .on('meta[name="apple-itunes-app"]', { element: (el) => el.setAttribute('content', content) })
+      // The page links its files as ../share/…, which is right for /r/<code> (and the old GitHub
+      // Pages address) but points into /r/ for a readable /r/<username>/<id> link, so the page
+      // stayed on "Opening…". On this site the files always live at the top.
+      .on('link[href^="../"]', { element: (el) => el.setAttribute('href', el.getAttribute('href').replace(/^(\.\.\/)+/, '/')) })
+      .on('script[src^="../"]', { element: (el) => el.setAttribute('src', el.getAttribute('src').replace(/^(\.\.\/)+/, '/')) })
+      .on('a[href^="../"]', { element: (el) => el.setAttribute('href', el.getAttribute('href').replace(/^(\.\.\/)+/, '/')) })
+  );
 }
 
 function text(value, max) {
