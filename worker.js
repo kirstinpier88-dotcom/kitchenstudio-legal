@@ -50,6 +50,24 @@ const SHARE_CARD_URL = `${SUPABASE_URL}/functions/v1/share-card`;
 /** Said wherever a cookbook link shows (Kay, 2026-11-30). */
 const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
 
+// Someone on an iPhone without the app goes straight to the App Store (Kay, 2026-11-30): the usual
+// way share links work (Branch, Firebase links, Linktree). With the app installed, iOS opens the
+// app before this site is ever asked (universal links), so only people without it reach here.
+// Link-preview robots (Messages, WhatsApp) and computers or Android phones still get the page.
+// The App Store page only exists once the app is released, so this stays off until launch day:
+// then set it to true (one line, nothing else changes).
+const APP_STORE_LIVE = false;
+const APP_STORE_URL = 'https://apps.apple.com/app/id6835121412';
+const APPLE_PHONE = /\b(iPhone|iPad|iPod)\b/;
+const ROBOT = /bot|crawler|spider|preview|facebookexternalhit|WhatsApp|Telegram|Slack|Discord|Embedly|Pinterest/i;
+
+/** True when this visit should go straight to the App Store instead of the page. */
+function sendToAppStore(request, url, live = APP_STORE_LIVE) {
+  if (!live || request.method !== 'GET' || url.searchParams.has('web')) return false;
+  const ua = request.headers.get('User-Agent') || '';
+  return APPLE_PHONE.test(ua) && !ROBOT.test(ua);
+}
+
 const SHARE_PATH = /^\/(r|c)\/([a-f0-9]{32})\/?$/;
 // Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
 const NAMED_PATH = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/([A-Za-z0-9._-]{1,80})\/?$/;
@@ -63,6 +81,9 @@ export default {
     if (!/^\/(r|c)\//.test(url.pathname)) return env.ASSETS.fetch(request);
     const match = SHARE_PATH.exec(url.pathname);
     const named = match ? null : NAMED_PATH.exec(url.pathname);
+    if ((match || named) && sendToAppStore(request, url, env.APP_STORE_LIVE === 'true' || APP_STORE_LIVE)) {
+      return new Response(null, { status: 302, headers: { Location: APP_STORE_URL, 'Cache-Control': 'no-store', ...PAGE_HEADERS } });
+    }
     const letter = match ? match[1] : url.pathname.startsWith('/c/') ? 'c' : 'r';
     // The share page itself (r/index.html or c/index.html), whatever the code.
     const page = await env.ASSETS.fetch(new Request(new URL(`/${letter}/`, url), request));
