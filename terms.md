@@ -24,8 +24,10 @@ agree to them. Our [Privacy Policy](../) explains what happens to your informati
 - **Once you share, it's out there.** When you share a recipe or cookbook, you give the people you
   share with permission to view it, save their own copy, cook from it, and share it on through
   Kitchen Studio.
-- Copies other people have saved stay with them. Deleting a recipe, stopping sharing with a friend,
-  or deleting your account doesn't remove copies they already have.
+- Copies other people have stay with them. This includes whole cookbooks in their library, with
+  their photos. Deleting a recipe, stopping sharing with a friend, or deleting your account doesn't
+  remove copies they already have, and we can't remove them from other people's phones for you. A
+  shared cookbook stops updating when you delete your account, and your name is taken off it.
 - **Whoever shares gets the credit.** A recipe shows who shared it. If it came from someone else's
   cookbook, it also shows "Originally from …" at the bottom. Please don't try to remove or hide
   this credit, or pass off other people's recipes as your own.

@@ -13,8 +13,8 @@ explains what happens to your information when you use the app. Our
 - We don't show ads, we don't track you across other apps or websites, and we don't sell your
   information.
 - **Sharing can't be undone.** Once you share a recipe or cookbook, the people you shared it with
-  can keep their own copies. Deleting a recipe, or your whole account, doesn't remove copies other
-  people have already saved.
+  keep their own copies. Deleting a recipe, or your whole account, doesn't remove recipes or
+  cookbooks other people already have.
 - When a shared recipe is passed on, we keep a hidden record of who it originally came from.
 - The app sends crash reports so we can fix problems. They don't include your name, email or
   recipes.
@@ -77,6 +77,12 @@ account. Photos are kept in private storage and are not available at public web 
 - A friend who opens your link can **save the recipe to their own cookbook**. That saved copy is
   theirs. If you later change or delete your recipe, stop sharing with that friend, or delete your
   account, **copies they have already saved stay in their cookbook**.
+- The same goes for a **whole cookbook**. A cookbook you shared stays in your friends' libraries as
+  a copy. If you delete your account, it stays there as it was when they last opened it. It stops
+  updating, and it shows "A Kitchen Studio cook" instead of your name, username and profile photo.
+  Your friends' phones keep their own copies of the photos they have already loaded, so those
+  pictures stay too. You can't
+  remove these copies from other people's phones.
 - Like anything you send, people can also screenshot, copy or forward what you share. Only share
   what you're happy for others to keep.
 
@@ -139,10 +145,12 @@ completely secure, so we collect only what the app needs.
 - **Your account:** kept until you delete your account. To do this, open **The Cook**, then
   **Account**, and tap **Delete account**. This removes your account, your cookbook, your
   backed-up data, your stored photos, your friends list and your shared links, so your links stop
-  working. If you can't use the app, email us and we will delete your account for you.
-- **What deleting can't remove:** copies of recipes that other people already saved to their own
-  cookbooks stay with them, as explained under "Once shared, a recipe is out there". Your name and
-  username are removed from the "originally from" records on those copies.
+  working for anyone new. If you can't use the app, email us and we will delete your account for you.
+- **What deleting can't remove:** recipes and cookbooks that other people already have stay with
+  them as copies, photos included, as explained under "Once shared, a recipe is out there". These
+  copies are kept on their phones (and, for recipes they saved, in their own accounts), not as part
+  of yours. Your name and
+  username are removed from the "originally from" records and from cookbooks in their libraries.
 - **Technical logs and crash reports** held by service providers are deleted automatically after a
   short period.
 
