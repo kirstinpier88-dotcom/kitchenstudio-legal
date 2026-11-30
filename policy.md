@@ -1,31 +1,42 @@
 # Kitchen Studio Privacy Policy
 
-**Effective date:** 26 November 2026
+**Effective date:** 30 November 2026
 
 Kitchen Studio ("we", "us") is a personal cookbook app. This policy
-explains what happens to your information when you use the app.
+explains what happens to your information when you use the app. Our
+[Terms of Use](terms/) explain the rules for using the app and sharing recipes.
 
 ## Summary
 
-- Your cookbook is stored on your phone. You can use Kitchen Studio without an account.
-- An account is optional. If you create one, we use your email address to sign you in.
-- Cloud backup is off unless it is switched on for your version of the app.
+- Your cookbook is stored on your phone. You sign in with Apple or Google so your cookbook belongs
+  to your account.
 - We don't show ads, we don't track you across other apps or websites, and we don't sell your
   information.
+- **Sharing can't be undone.** Once you share a recipe or cookbook, the people you shared it with
+  can keep their own copies. Deleting a recipe, or your whole account, doesn't remove copies other
+  people have already saved.
+- When a shared recipe is passed on, we keep a hidden record of who it originally came from.
+- The app sends crash reports so we can fix problems. They don't include your name, email or
+  recipes.
 - You can delete your account, and the data stored with it, from inside the app.
 
 ## Information stored on your phone
 
 The app saves the following on your phone: your cookbook's name and design, your cooking
 preferences (such as units, servings, dietary needs and foods to avoid), your recipes, notes and
-memories, photos you add, and your grocery list and meal plan. We can't see this information. It
-is removed when you delete it in the app or delete the app.
+memories, photos you add, and your grocery list and meal plan. We can't see this information
+unless it is backed up or shared, as explained below. It is removed when you delete it in the app,
+sign out, or delete the app.
 
-## Account information (optional)
+## Your account
 
-You can sign in with a link sent to your email address. If you do, we receive and keep your
-**email address** and an **account ID** created by our sign-in service. We use them only to sign
-you in and run your account. We don't send marketing emails.
+You sign in with **Apple** or **Google**. We receive and keep your **email address** (with Apple
+this can be a private relay address), your **first name** if you share it, and an **account ID**
+created by our sign-in service. We use them only to sign you in and run your account. We don't
+send marketing emails.
+
+You also choose a **username**. It can't be changed later. Your username appears in the links you
+share and is shown to people you share with and to your friends in the app.
 
 ## Cloud backup (only when switched on)
 
@@ -34,39 +45,83 @@ recipes, notes, memories, grocery list and photos is saved to your account so it
 to your phone. Your meal plan is not backed up. Backed-up data can only be read or changed by your
 account. Photos are kept in private storage and are not available at public web addresses.
 
-## Importing and sharing recipes
+## Importing recipes
 
 - When you import a recipe from a link, **your phone** opens that web page to read the recipe, as
   a web browser would. The website sees an ordinary visit from your phone. We don't receive the
   link or the page. A photo kept from a website may be loaded from that website when you view the
   recipe.
+- When you import a recipe from a photo, the text is read **on your phone** by Apple's built-in
+  text reader. The photo isn't sent to us.
 - On iPhone, when you open Add recipe, the app checks whether you have copied a link so it can
   offer to import it. It reads the link only if you tap to import it.
 - When you share a link or text to Kitchen Studio from another app, only what you share is passed
-  to the app. When you share from Kitchen Studio, such as your grocery list, it goes through your
-  phone's share sheet to the people and apps you choose.
-- When you send a recipe or cookbook **link** (you need to be signed in), a copy of what you
-  share is saved with your account so the link works: the recipe text, its photo, its memories
-  (with their photos), your first name and your cookbook's name and design. Photos from your phone
-  are copied online for this. Your notes are never included, and secret recipes are never in a
-  cookbook link. **Anyone who has the link can see what you shared**, on a web page, in the app,
-  or in the link's preview in a chat (the recipe's name and photo). A shared cookbook link
-  stays up to date with your recipes. Shared copies are deleted when you delete your account.
+  to the app.
+
+## Sharing recipes and cookbooks
+
+- When you share from Kitchen Studio, such as your grocery list, it goes through your phone's share
+  sheet to the people and apps you choose.
+- When you send a recipe or cookbook **link**, a copy of what you share is saved with your account
+  so the link works: the recipe text, its photo, its memories (with their photos) if you choose to
+  include them, your first name or username, your profile photo if you have one, and your
+  cookbook's name and design. Photos from your phone are copied online for this. Your notes are
+  never included, and secret recipes are never in a cookbook link unless you have chosen to let a
+  friend see them.
+- **Anyone who has the link can see what you shared**, on a web page, in the app, or in the link's
+  preview in a chat (the recipe's name and photo, or your cookbook's cover). A shared cookbook link
+  stays up to date with your recipes.
+
+### Once shared, a recipe is out there
+
+- A friend who opens your link can **save the recipe to their own cookbook**. That saved copy is
+  theirs. If you later change or delete your recipe, stop sharing with that friend, or delete your
+  account, **copies they have already saved stay in their cookbook**.
+- Like anything you send, people can also screenshot, copy or forward what you share. Only share
+  what you're happy for others to keep.
+
+### Who gets the credit
+
+- Whoever shares a recipe is shown as the person who shared it. If a recipe has come from someone
+  else's cookbook, it shows **"Originally from …"** with the original cookbook's name at the bottom
+  of the recipe. This line stays with the recipe and can't be removed by the people who save it.
+- To keep this credit accurate, we keep a record with each shared recipe of the account it
+  originally came from (its account ID and username). This record isn't shown in the app. We use it
+  only to show where a recipe came from and, if needed, to look into misuse, such as someone
+  passing off another person's recipes or sharing content they don't have the right to share.
+- **If the original cook deletes their account,** their username and cookbook name are removed
+  from these records. Copies that friends saved keep only a hidden reference number, which no
+  longer links to any account details, and show "Originally from a Kitchen Studio cook".
+
+## Friends
+
+When someone shares their cookbook with you, or you share yours, Kitchen Studio keeps a list of
+those friends with your account so you can choose which secret recipes each friend can see. Your
+friends see your username, first name or cookbook name, and the recipes you let them see.
 
 ## Camera and photos
 
-The app asks for your permission before using your camera or photo library, and uses them only
-when you choose to add a picture. You can change this at any time in your phone's Settings.
+The app asks for your permission before using your camera, and uses it only when you choose to take
+a picture. When you choose a photo from your library, only the photo you pick is passed to the app.
+You can change camera access at any time in your phone's Settings.
 
 ## Service providers
 
 We don't use advertising or analytics services. These providers help us run the app and may use
 information only to provide their service to us:
 
-- **Supabase** provides sign-in, the account database and private photo storage. It receives your
-  email address and account ID and, if cloud backup is on, your backed-up data. Like most online
-  services, it keeps short-lived technical logs, such as IP addresses, for security. Account data
-  is stored in the European Union.
+- **Supabase** provides sign-in, the account database, shared links and photo storage. It receives
+  your email address, account ID and username, what you share and, if cloud backup is on, your
+  backed-up data. Like most online services, it keeps short-lived technical logs, such as IP
+  addresses, for security. Account data is stored in the European Union.
+- **Apple** and **Google** sign you in when you choose them. Their own privacy policies apply to
+  your Apple ID or Google account.
+- **Sentry** receives crash reports when the app has a problem: what went wrong in the app's code,
+  the app version, and basic device details such as the iPhone model and iOS version. We have
+  turned off sending your IP address, account ID, email, screenshots and anything from your
+  cookbook. Crash reports are deleted automatically after a short period.
+- **Cloudflare** serves our website and the pages that shared links open. Like most websites, it
+  keeps short-lived technical logs for security.
 - **Expo** delivers app updates. When the app checks for an update, it sends basic technical
   details such as the app version and device type. It doesn't receive your cookbook content.
 - **Apple** distributes the app through the App Store and TestFlight. Apple's privacy policy
@@ -80,12 +135,16 @@ completely secure, so we collect only what the app needs.
 
 ## Keeping and deleting your information
 
-- **On your phone:** kept until you delete it in the app (or choose Start again) or delete the
-  app.
-- **Your account and backup:** kept until you delete your account. To do this, open **The Cook**
-  tab and tap **Delete account**. This removes your account, your backed-up data and your stored
-  photos. If you can't use the app, email us and we will delete your account for you.
-- **Technical logs** held by service providers are deleted automatically after a short period.
+- **On your phone:** kept until you delete it in the app, sign out, or delete the app.
+- **Your account:** kept until you delete your account. To do this, open **The Cook**, then
+  **Account**, and tap **Delete account**. This removes your account, your cookbook, your
+  backed-up data, your stored photos, your friends list and your shared links, so your links stop
+  working. If you can't use the app, email us and we will delete your account for you.
+- **What deleting can't remove:** copies of recipes that other people already saved to their own
+  cookbooks stay with them, as explained under "Once shared, a recipe is out there". Your name and
+  username are removed from the "originally from" records on those copies.
+- **Technical logs and crash reports** held by service providers are deleted automatically after a
+  short period.
 
 ## Your rights
 

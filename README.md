@@ -1,10 +1,13 @@
-# Kitchen Studio privacy policy and share pages
+# Kitchen Studio privacy policy, terms and share pages
 
 This repository holds the public privacy policy for the Kitchen Studio app and the small pages
 that shared recipe and cookbook links open, served by GitHub Pages. It contains no app code.
 
 - `index.html` is the page people see. It is plain HTML with no scripts, trackers or outside files.
 - `policy.md` is the same text in Markdown, for easy editing.
+- `terms/index.html` is the Terms of Use page (`/terms/`); `terms.md` is its Markdown. Same rule:
+  edit both. Both pages are made from the Markdown with pandoc (`markdown+autolink_bare_uris`) and
+  the same small style block.
 
 To update the policy: edit both files so they match, change the effective date, and commit.
 GitHub Pages republishes the page automatically within a few minutes.
