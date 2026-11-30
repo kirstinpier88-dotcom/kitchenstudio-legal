@@ -1,5 +1,6 @@
 // Kitchen Studio share page. Shows one shared recipe (r/) or cookbook (c/) and offers to open it
-// in the app. Reads the share by its code from Kitchen Studio's database (get_share_link), which
+// in the app. Reads the share by its code (get_share_link) or, for a readable link, by the cook's
+// username and the recipe or cookbook ID (get_share_link_by_name) from Kitchen Studio's database, which
 // returns only what the cook chose to share. Nothing here is saved, tracked or sent anywhere else.
 (function () {
   'use strict';
@@ -25,6 +26,12 @@
       q = parts[parts.length - 1];
     }
     return /^[a-f0-9]{32}$/.test(q || '') ? q : null;
+  }
+
+  // Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
+  function namedFromUrl() {
+    var m = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/([A-Za-z0-9._-]{1,80})\/?$/.exec(window.location.pathname);
+    return m ? { p_username: m[2].toLowerCase(), p_kind: kind, p_id: decodeURIComponent(m[3]) } : null;
   }
 
   function message(title, body) {
@@ -134,15 +141,16 @@
     });
   }
 
-  var token = tokenFromUrl();
-  if (!token) {
+  var named = namedFromUrl();
+  var token = named ? null : tokenFromUrl();
+  if (!token && !named) {
     message('This link isn’t complete', 'Ask your friend to send the link again.');
     return;
   }
-  fetch(SUPABASE_URL + '/rest/v1/rpc/get_share_link', {
+  fetch(SUPABASE_URL + '/rest/v1/rpc/' + (named ? 'get_share_link_by_name' : 'get_share_link'), {
     method: 'POST',
     headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_token: token }),
+    body: JSON.stringify(named || { p_token: token }),
     referrerPolicy: 'no-referrer',
   })
     .then(function (res) {
@@ -152,6 +160,12 @@
     .then(function (link) {
       if (!link || link.kind !== kind) {
         message('Not shared any more', 'This link has been stopped. Ask your friend to send it again.');
+        return;
+      }
+      // The app button always uses the link's code, which every version of the app can open.
+      if (named) token = /^[a-f0-9]{32}$/.test(link.token || '') ? link.token : null;
+      if (!token) {
+        message('Couldn’t load it', 'Check your signal, then reload this page.');
         return;
       }
       if (kind === 'recipe') showRecipe(link, token);
