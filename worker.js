@@ -48,7 +48,25 @@ async function appleFile(request, env) {
 const SHARE_CARD_URL = `${SUPABASE_URL}/functions/v1/share-card`;
 
 /** Said wherever a cookbook link shows (Kay, 2026-11-30). */
-export const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
+const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
+
+// Someone on an iPhone without the app goes straight to the App Store (Kay, 2026-11-30): the usual
+// way share links work (Branch, Firebase links, Linktree). With the app installed, iOS opens the
+// app before this site is ever asked (universal links), so only people without it reach here.
+// Link-preview robots (Messages, WhatsApp) and computers or Android phones still get the page.
+// On since 30 Nov (Kay chose it before launch, knowing Apple shows "not available" until the app
+// is released). Set to false to show the page to iPhones again.
+const APP_STORE_LIVE = true;
+const APP_STORE_URL = 'https://apps.apple.com/app/id6835121412';
+const APPLE_PHONE = /\b(iPhone|iPad|iPod)\b/;
+const ROBOT = /bot|crawler|spider|preview|facebookexternalhit|WhatsApp|Telegram|Slack|Discord|Embedly|Pinterest/i;
+
+/** True when this visit should go straight to the App Store instead of the page. */
+function sendToAppStore(request, url, live = APP_STORE_LIVE) {
+  if (!live || request.method !== 'GET' || url.searchParams.has('web')) return false;
+  const ua = request.headers.get('User-Agent') || '';
+  return APPLE_PHONE.test(ua) && !ROBOT.test(ua);
+}
 
 const SHARE_PATH = /^\/(r|c)\/([a-f0-9]{32})\/?$/;
 // Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
@@ -63,6 +81,9 @@ export default {
     if (!/^\/(r|c)\//.test(url.pathname)) return env.ASSETS.fetch(request);
     const match = SHARE_PATH.exec(url.pathname);
     const named = match ? null : NAMED_PATH.exec(url.pathname);
+    if ((match || named) && sendToAppStore(request, url, env.APP_STORE_LIVE === 'true' || APP_STORE_LIVE)) {
+      return new Response(null, { status: 302, headers: { Location: APP_STORE_URL, 'Cache-Control': 'no-store', ...PAGE_HEADERS } });
+    }
     const letter = match ? match[1] : url.pathname.startsWith('/c/') ? 'c' : 'r';
     // The share page itself (r/index.html or c/index.html), whatever the code.
     const page = await env.ASSETS.fetch(new Request(new URL(`/${letter}/`, url), request));
@@ -70,7 +91,8 @@ export default {
     for (const [k, v] of Object.entries(PAGE_HEADERS)) headers.set(k, v);
     // Previews change when the cook edits the recipe; keep them fresh.
     headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-    const plain = new Response(page.body, { status: page.status, headers });
+    const banner = smartBanner(url, Boolean(match || named));
+    const plain = banner.transform(new Response(page.body, { status: page.status, headers }));
     if ((!match && !named) || !page.ok || request.method !== 'GET') return plain;
 
     const kind = letter === 'r' ? 'recipe' : 'cookbook';
@@ -135,6 +157,31 @@ async function readShareByName(args, ctx) {
   if (!share || typeof share !== 'object') return null;
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(share), { headers: { 'Cache-Control': 'max-age=60' } })));
   return share;
+}
+
+/**
+ * Safari's App Store banner on iPhone (Kay, 2026-11-30: someone without the app should be sent to
+ * the App Store). The page already names the app; for a complete share link this adds
+ * app-argument=<this link>, so "Open" on the banner hands the link to the app. Only for links
+ * that match the share patterns, so the value never holds anything odd (no commas or quotes).
+ */
+function bannerContent(url, valid) {
+  const base = 'app-id=6835121412';
+  return valid ? `${base}, app-argument=${url.origin}${url.pathname}` : base;
+}
+
+function smartBanner(url, valid) {
+  const content = bannerContent(url, valid);
+  return (
+    new HTMLRewriter()
+      .on('meta[name="apple-itunes-app"]', { element: (el) => el.setAttribute('content', content) })
+      // The page links its files as ../share/…, which is right for /r/<code> (and the old GitHub
+      // Pages address) but points into /r/ for a readable /r/<username>/<id> link, so the page
+      // stayed on "Opening…". On this site the files always live at the top.
+      .on('link[href^="../"]', { element: (el) => el.setAttribute('href', el.getAttribute('href').replace(/^(\.\.\/)+/, '/')) })
+      .on('script[src^="../"]', { element: (el) => el.setAttribute('src', el.getAttribute('src').replace(/^(\.\.\/)+/, '/')) })
+      .on('a[href^="../"]', { element: (el) => el.setAttribute('href', el.getAttribute('href').replace(/^(\.\.\/)+/, '/')) })
+  );
 }
 
 function text(value, max) {

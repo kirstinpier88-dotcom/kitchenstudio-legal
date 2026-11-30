@@ -16,3 +16,9 @@ li.heading { list-style: none; margin-left: -1.3em; font-weight: bold; margin-to
 footer { margin-top: 40px; font-size: 13px; color: #8A8073; }
 footer a { color: #4D5E46; }
 main a { color: #4D5E46; }
+.get-app { background: #fff; border: 1px solid #E6DED0; border-radius: 18px; padding: 4px 18px 6px; margin: 4px 0 18px; transition: box-shadow 0.3s, border-color 0.3s; }
+.get-app h2 { margin-top: 0.9em; color: #2F2A24; }
+.get-app.nudge { border-color: #4D5E46; box-shadow: 0 0 0 3px rgba(77, 94, 70, 0.18); }
+.store { display: block; text-align: center; background: #111; color: #fff; text-decoration: none; padding: 14px 16px; border-radius: 12px; font: 600 15px/1.2 -apple-system, system-ui, sans-serif; margin: 10px 0 10px; }
+.get-app a.store { color: #fff; }
+.store.soon { background: transparent; color: #4D5E46; border: 1.5px dashed #B9AE9C; font-weight: 500; }
