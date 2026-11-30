@@ -69,8 +69,9 @@ function sendToAppStore(request, url, live = APP_STORE_LIVE) {
 }
 
 const SHARE_PATH = /^\/(r|c)\/([a-f0-9]{32})\/?$/;
-// Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
-const NAMED_PATH = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/([A-Za-z0-9._-]{1,80})\/?$/;
+// Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>. A recipe
+// link also carries the day it was shared: /r/<username>/<YYYY-MM-DD>/<recipe id> (Kay, 30 Nov).
+const NAMED_PATH = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/(?:(\d{4}-\d{2}-\d{2})\/)?([A-Za-z0-9._-]{1,80})\/?$/;
 const PAGE_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 
 export default {
@@ -98,7 +99,15 @@ export default {
     const kind = letter === 'r' ? 'recipe' : 'cookbook';
     const share = await (match
       ? readShare(match[2], ctx)
-      : readShareByName({ p_username: named[2].toLowerCase(), p_kind: kind, p_id: decodeURIComponent(named[3]) }, ctx)
+      : readShareByName(
+          {
+            p_username: named[2].toLowerCase(),
+            p_kind: kind,
+            p_id: decodeURIComponent(named[4]),
+            ...(named[3] && kind === 'recipe' ? { p_date: named[3] } : {}),
+          },
+          ctx,
+        )
     ).catch(() => null);
     if (!share || share.kind !== kind) return plain;
     // A readable link uses the code the share came back with (the card image is made by code).
@@ -144,14 +153,20 @@ async function readShare(token, ctx) {
 /** The same, for a readable link: by the cook's username and the recipe or cookbook ID. */
 async function readShareByName(args, ctx) {
   const cache = caches.default;
-  const key = new Request(`https://share-preview.cache/n/${args.p_kind}/${args.p_username}/${encodeURIComponent(args.p_id)}`);
+  const day = args.p_date ? `/${args.p_date}` : '';
+  const key = new Request(`https://share-preview.cache/n/${args.p_kind}/${args.p_username}${day}/${encodeURIComponent(args.p_id)}`);
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_share_link_by_name`, {
-    method: 'POST',
-    headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
-  });
+  const call = (name, body) =>
+    fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const { p_date, ...plain } = args;
+  // A dated recipe link: the recipe as it was that day; if the server can't answer that, as it is now.
+  let res = p_date ? await call('get_share_link_on', args) : null;
+  if (!res || !res.ok) res = await call('get_share_link_by_name', plain);
   if (!res.ok) return null;
   const share = await res.json();
   if (!share || typeof share !== 'object') return null;
