@@ -35,8 +35,12 @@
 
   // Readable links (2026-11-30): /r/<username>/<recipe id> and /c/<username>/<cookbook id>.
   function namedFromUrl() {
-    var m = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/([A-Za-z0-9._-]{1,80})\/?$/.exec(window.location.pathname);
-    return m ? { p_username: m[2].toLowerCase(), p_kind: kind, p_id: decodeURIComponent(m[3]) } : null;
+    // A recipe link may carry the day it was shared: /r/<username>/<YYYY-MM-DD>/<recipe id>.
+    var m = /^\/(r|c)\/([A-Za-z0-9._]{3,20})\/(?:(\d{4}-\d{2}-\d{2})\/)?([A-Za-z0-9._-]{1,80})\/?$/.exec(window.location.pathname);
+    if (!m) return null;
+    var args = { p_username: m[2].toLowerCase(), p_kind: kind, p_id: decodeURIComponent(m[4]) };
+    if (m[3] && kind === 'recipe') args.p_date = m[3];
+    return args;
   }
 
   function message(title, body) {
@@ -203,16 +207,29 @@
     message('This link isn’t complete', 'Ask your friend to send the link again.');
     return;
   }
-  fetch(SUPABASE_URL + '/rest/v1/rpc/' + (named ? 'get_share_link_by_name' : 'get_share_link'), {
-    method: 'POST',
-    headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(named || { p_token: token }),
-    referrerPolicy: 'no-referrer',
-  })
-    .then(function (res) {
+  function rpc(name, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      referrerPolicy: 'no-referrer',
+    }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    })
+    });
+  }
+
+  // A dated recipe link (/r/<username>/<YYYY-MM-DD>/<id>) shows the recipe as it was that day. If the
+  // server can't answer that, it shows the recipe as it is now.
+  function byName(args) {
+    if (!args.p_date) return rpc('get_share_link_by_name', args);
+    var plain = { p_username: args.p_username, p_kind: args.p_kind, p_id: args.p_id };
+    return rpc('get_share_link_on', args).catch(function () {
+      return rpc('get_share_link_by_name', plain);
+    });
+  }
+
+  (named ? byName(named) : rpc('get_share_link', { p_token: token }))
     .then(function (link) {
       if (!link || link.kind !== kind) {
         message('Not shared any more', 'This link has been stopped. Ask your friend to send it again.');
