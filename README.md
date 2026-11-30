@@ -45,6 +45,9 @@ its script. `worker.js` sees every request but only changes `/r/*` and `/c/*` pa
 else is handed straight to the files (the Apple link file also has a built-in copy in case that
 ever fails). For share pages it reads the share with the same public `get_share_link` call, then writes the recipe's name
 (or the cookbook's name and recipe count) and its main photo into `og:title`, `og:description`
-and `og:image`. A share that can't be read keeps the general preview. Answers are cached for 60
+and `og:image`. A cookbook link never shows a recipe photo: its picture is the sharer's book with their
+profile photo (Kay, 2026-11-30), drawn by the app repo's `share-card` Supabase function from the
+book pictures and letter fonts in `share/card/`, and its description ends with "It will be added to
+your library and won’t change your own cookbook." A share that can't be read keeps the general preview. Answers are cached for 60
 seconds at the edge. Everything else (the policy, the Apple file, `share/`) is served straight
 from the files.
