@@ -54,9 +54,9 @@ const LIBRARY_NOTE = 'It will be added to your library and won’t change your o
 // way share links work (Branch, Firebase links, Linktree). With the app installed, iOS opens the
 // app before this site is ever asked (universal links), so only people without it reach here.
 // Link-preview robots (Messages, WhatsApp) and computers or Android phones still get the page.
-// The App Store page only exists once the app is released, so this stays off until launch day:
-// then set it to true (one line, nothing else changes).
-const APP_STORE_LIVE = false;
+// On since 30 Nov (Kay chose it before launch, knowing Apple shows "not available" until the app
+// is released). Set to false to show the page to iPhones again.
+const APP_STORE_LIVE = true;
 const APP_STORE_URL = 'https://apps.apple.com/app/id6835121412';
 const APPLE_PHONE = /\b(iPhone|iPad|iPod)\b/;
 const ROBOT = /bot|crawler|spider|preview|facebookexternalhit|WhatsApp|Telegram|Slack|Discord|Embedly|Pinterest/i;

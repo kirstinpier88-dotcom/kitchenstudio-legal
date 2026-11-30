@@ -9,10 +9,9 @@
   var SUPABASE_URL = 'https://hkomjgcujhnuasrmbjxw.supabase.co';
   var PUBLISHABLE_KEY = 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0';
 
-  // The App Store page (app id 6835121412). Kitchen Studio is only in TestFlight for now, so the
-  // button says "Coming soon" and goes nowhere. On launch day set this to true: the button then
-  // reads "Get Kitchen Studio on the App Store" and opens the App Store (Kay, 2026-11-30).
-  var APP_STORE_LIVE = false;
+  // The App Store page (app id 6835121412). On since 30 Nov (Kay). false shows "Coming soon to the
+  // App Store" instead of a link.
+  var APP_STORE_LIVE = true;
   var APP_STORE_URL = 'https://apps.apple.com/app/id6835121412';
 
   var kind = document.body.getAttribute('data-kind') === 'cookbook' ? 'cookbook' : 'recipe';
