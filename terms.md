@@ -42,8 +42,7 @@ agree to them. Our [Privacy Policy](../) explains what happens to your informati
   own cooking, and check the source before sharing it.
 - Don't share anything illegal, hateful, harassing or harmful, or anyone else's private
   information.
-- If you think something shared through Kitchen Studio uses your work without permission, email
-  team@kitchenstudioapp.co.
+- If you think something shared through Kitchen Studio uses your work without permission, [email us](mailto:kirstinpier88@gmail.com).
 
 ## Cooking safely
 
@@ -76,4 +75,4 @@ let you know before they take effect, for example in the app.
 
 ## Contact
 
-Questions about these terms: team@kitchenstudioapp.co
+Questions about these terms: [Email us](mailto:kirstinpier88@gmail.com)
