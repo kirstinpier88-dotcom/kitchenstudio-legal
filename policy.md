@@ -1,6 +1,6 @@
 # Kitchen Studio Privacy Policy
 
-**Effective date:** 30 November 2026
+**Effective date:** 1 December 2026
 
 Kitchen Studio ("we", "us") is a personal cookbook app. This policy
 explains what happens to your information when you use the app. Our
@@ -18,6 +18,8 @@ explains what happens to your information when you use the app. Our
 - When a shared recipe is passed on, we keep a hidden record of who it originally came from.
 - The app sends crash reports so we can fix problems. They don't include your name, email or
   recipes.
+- Subscriptions are paid through Apple. We never see your card or bank details. We keep a record
+  of which plan you have so the app knows what to unlock.
 - You can delete your account, and the data stored with it, from inside the app.
 
 ## Information stored on your phone
@@ -105,6 +107,21 @@ When someone shares their cookbook with you, or you share yours, Kitchen Studio 
 those friends with your account so you can choose which secret recipes each friend can see. Your
 friends see your username, first name or cookbook name, and the recipes you let them see.
 
+## Subscriptions
+
+Kitchen Studio is a subscription app, with a free week to start. You buy, renew and cancel your
+subscription through Apple, and Apple handles all payments. We never receive your card or bank
+details.
+
+We use RevenueCat to check which plan you have. When you start a free week, subscribe or restore a
+purchase, RevenueCat receives your account ID, your App Store purchase record (which plan, when it
+started, when it renews or ends) and basic technical details such as your country and app version.
+We use this only to unlock the app for you and to restore your subscription on a new phone or a new
+account. We don't use it for advertising.
+
+To cancel, open your Apple Account settings on your iPhone and tap Subscriptions. Deleting your
+Kitchen Studio account doesn't cancel a subscription with Apple.
+
 ## Camera and photos
 
 The app asks for your permission before using your camera, and uses it only when you choose to take
@@ -113,13 +130,16 @@ You can change camera access at any time in your phone's Settings.
 
 ## Service providers
 
-We don't use advertising or analytics services. These providers help us run the app and may use
+We don't use advertising services. These providers help us run the app and may use
 information only to provide their service to us:
 
 - **Supabase** provides sign-in, the account database, shared links and photo storage. It receives
   your email address, account ID and username, what you share and, if cloud backup is on, your
   backed-up data. Like most online services, it keeps short-lived technical logs, such as IP
   addresses, for security. Account data is stored in the European Union.
+- **RevenueCat** checks your subscription. It receives your account ID, your App Store purchase
+  record and basic technical details, as explained under "Subscriptions". It doesn't receive your
+  name, email or cookbook.
 - **Apple** and **Google** sign you in when you choose them. Their own privacy policies apply to
   your Apple ID or Google account.
 - **Sentry** receives crash reports when the app has a problem: what went wrong in the app's code,
@@ -128,8 +148,9 @@ information only to provide their service to us:
   cookbook. Crash reports are deleted automatically after a short period.
 - **Cloudflare** serves our website and the pages that shared links open. Like most websites, it
   keeps short-lived technical logs for security.
-- **Expo** delivers app updates. When the app checks for an update, it sends basic technical
-  details such as the app version and device type. It doesn't receive your cookbook content.
+- **Expo** delivers app updates and measures how quickly the app starts and responds. It receives
+  basic technical details such as the app version, device type and screen names. It doesn't
+  receive your name, email, account ID or cookbook content.
 - **Apple** distributes the app through the App Store and TestFlight. Apple's privacy policy
   applies to downloads and to feedback or crash reports you choose to send through TestFlight.
 
