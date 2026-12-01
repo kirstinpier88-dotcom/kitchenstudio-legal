@@ -179,7 +179,7 @@ completely secure, so we collect only what the app needs.
 
 We use your information to provide the features you ask for and to keep the service secure.
 Depending on where you live, you may have the right to access, correct or delete your information,
-or to object to how we use it. To make a request, email team@kitchenstudioapp.co. We will reply within one
+or to object to how we use it. To make a request, [email us](mailto:kirstinpier88@gmail.com). We will reply within one
 month. If you are in the UK, you can also complain to the Information Commissioner's Office
 (ico.org.uk); in the EU, to your local data protection authority.
 
@@ -195,4 +195,4 @@ let you know before they take effect, for example in the app or by email.
 
 ## Contact
 
-Questions about privacy: team@kitchenstudioapp.co
+Questions about privacy: [Email us](mailto:kirstinpier88@gmail.com)
