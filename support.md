@@ -1,7 +1,7 @@
 # Kitchen Studio Support
 
 Need help with your cookbook, found a problem, or have a question about your subscription?
-[Email us](mailto:kirstinpier88@gmail.com) and we'll get back to you as soon as we can.
+[Email us](mailto:team@kitchenstudioapp.co) and we'll get back to you as soon as we can.
 
 ## How do I sign in?
 
@@ -40,7 +40,7 @@ Tap Restore Purchases at the bottom of the subscribe page.
 
 In the app, open The Cook, then Account, and tap Delete account. This permanently deletes your
 account and everything stored with it. Deleting your account doesn't cancel a subscription with
-Apple, so cancel that in Settings too. If you can't open the app, [email us](mailto:kirstinpier88@gmail.com) and we'll delete
+Apple, so cancel that in Settings too. If you can't open the app, [email us](mailto:team@kitchenstudioapp.co) and we'll delete
 it for you.
 
 ## Privacy and terms
