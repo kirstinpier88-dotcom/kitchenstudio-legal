@@ -18,8 +18,9 @@ GitHub Pages republishes the page automatically within a few minutes.
   `https://kitchenstudioapp.co/r/<code>` (`/c/<code>` for a cookbook). Older links,
   `https://kirstinpier88-dotcom.github.io/kitchenstudio-legal/r/?t=<code>`, keep working.
 - `share/share.js` reads the share by its code from Kitchen Studio's database (the
-  `get_share_link` function, Kitchen Studio Dev) using the publishable key, which is public by
-  design. It shows the text only as text, has no trackers, and sends nothing anywhere else.
+  `get_share_link` function) using the publishable key, which is public by design. It asks
+  Production first (`https://auth.kitchenstudioapp.co`, since 7 Dec 2026), then Kitchen Studio Dev,
+  where links sent from test builds before launch live. `worker.js` does the same for previews. It shows the text only as text, has no trackers, and sends nothing anywhere else.
 - Readable links (2026-11-30): `https://kitchenstudioapp.co/r/<username>/<recipe id>` and
   `/c/<username>/<cookbook id>`. The page reads them with `get_share_link_by_name`, which finds the
   same live share and answers exactly like `get_share_link`. Code links keep working.

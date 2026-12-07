@@ -6,8 +6,14 @@
   'use strict';
   // Public values, safe to publish: the publishable key can only call what the database allows
   // signed-out visitors to call (here, reading one share by its code).
-  var SUPABASE_URL = 'https://hkomjgcujhnuasrmbjxw.supabase.co';
-  var PUBLISHABLE_KEY = 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0';
+  // Production first (the App Store app saves its shares there, on Kitchen Studio's own address
+  // since 7 Dec 2026), then Dev, where links sent from test builds before launch live.
+  var PROJECTS = [
+    { url: 'https://auth.kitchenstudioapp.co', key: 'sb_publishable_ZNGTLO5pc5368ISrvOR7dw_ehtfkKhj' },
+    { url: 'https://hkomjgcujhnuasrmbjxw.supabase.co', key: 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0' },
+  ];
+  // The project the share was found on (its card picture is drawn there too).
+  var found = PROJECTS[0];
 
   // The App Store page (app id 6835121412). On since 30 Nov (Kay). false shows "Coming soon to the
   // App Store" instead of a link.
@@ -183,7 +189,7 @@
     main.appendChild(el('h1', name));
     // Their book and profile photo, the same picture as the link preview (Kay, 2026-11-30).
     var card = el('img', null, 'photo');
-    card.src = SUPABASE_URL + '/functions/v1/share-card?t=' + token;
+    card.src = found.url + '/functions/v1/share-card?t=' + token;
     card.alt = '';
     card.referrerPolicy = 'no-referrer';
     card.onerror = function () { card.remove(); };
@@ -207,10 +213,10 @@
     message('This link isn’t complete', 'Ask your friend to send the link again.');
     return;
   }
-  function rpc(name, body) {
-    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+  function rpcAt(project, name, body) {
+    return fetch(project.url + '/rest/v1/rpc/' + name, {
       method: 'POST',
-      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      headers: { apikey: project.key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       referrerPolicy: 'no-referrer',
     }).then(function (res) {
@@ -221,15 +227,28 @@
 
   // A dated recipe link (/r/<username>/<YYYY-MM-DD>/<id>) shows the recipe as it was that day. If the
   // server can't answer that, it shows the recipe as it is now.
-  function byName(args) {
-    if (!args.p_date) return rpc('get_share_link_by_name', args);
-    var plain = { p_username: args.p_username, p_kind: args.p_kind, p_id: args.p_id };
-    return rpc('get_share_link_on', args).catch(function () {
-      return rpc('get_share_link_by_name', plain);
-    });
+  function askProject(project) {
+    if (!named) return rpcAt(project, 'get_share_link', { p_token: token });
+    if (!named.p_date) return rpcAt(project, 'get_share_link_by_name', named);
+    var plain = { p_username: named.p_username, p_kind: named.p_kind, p_id: named.p_id };
+    return rpcAt(project, 'get_share_link_on', named)
+      .then(function (link) { return link || rpcAt(project, 'get_share_link_by_name', plain); })
+      .catch(function () { return rpcAt(project, 'get_share_link_by_name', plain); });
   }
 
-  (named ? byName(named) : rpc('get_share_link', { p_token: token }))
+  // Production, then Dev. Errors only count when no project has the share.
+  function lookup(i, failed) {
+    if (i >= PROJECTS.length) return failed ? Promise.reject(new Error('unreachable')) : Promise.resolve(null);
+    return askProject(PROJECTS[i]).then(
+      function (link) {
+        if (link && typeof link === 'object') { found = PROJECTS[i]; return link; }
+        return lookup(i + 1, failed);
+      },
+      function () { return lookup(i + 1, true); }
+    );
+  }
+
+  lookup(0, false)
     .then(function (link) {
       if (!link || link.kind !== kind) {
         message('Not shared any more', 'This link has been stopped. Ask your friend to send it again.');
