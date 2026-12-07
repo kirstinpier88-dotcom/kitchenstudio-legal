@@ -11,8 +11,12 @@
 
 // Public values, the same ones share/share.js uses: the publishable key can only call what the
 // database lets signed-out visitors call (reading one share by its code).
-const SUPABASE_URL = 'https://hkomjgcujhnuasrmbjxw.supabase.co';
-const PUBLISHABLE_KEY = 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0';
+// Production first (the App Store app saves its shares there, on Kitchen Studio's own address since
+// 7 Dec 2026), then Dev, where links sent from test builds before launch live, so those keep working.
+const PROJECTS = [
+  { url: 'https://auth.kitchenstudioapp.co', key: '__PROD_KEY__' },
+  { url: 'https://hkomjgcujhnuasrmbjxw.supabase.co', key: 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0' },
+];
 
 // The file Apple reads to let links open the app. Served from .well-known/ as before; if that ever
 // fails, this copy (the same text) goes out instead, so universal links never break.
@@ -45,7 +49,7 @@ async function appleFile(request, env) {
 
 // The picture for a cookbook link: their book with their profile photo (Kay, 2026-11-30). Drawn by
 // the share-card function (app repo supabase/functions/share-card) from the same public share.
-const SHARE_CARD_URL = `${SUPABASE_URL}/functions/v1/share-card`;
+const cardUrl = (project) => `${project.url}/functions/v1/share-card`;
 
 /** Said wherever a cookbook link shows (Kay, 2026-11-30). */
 const LIBRARY_NOTE = 'It will be added to your library and won’t change your own cookbook.';
@@ -132,20 +136,37 @@ export default {
   },
 };
 
+/**
+ * Asks each project in turn and returns the first share found, with `card` set to the card-picture
+ * address on the project that had it. Null when no project has it.
+ */
+async function firstShare(ask) {
+  for (const project of PROJECTS) {
+    const share = await ask((name, body) =>
+      fetch(`${project.url}/rest/v1/rpc/${name}`, {
+        method: 'POST',
+        headers: { apikey: project.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    ).catch(() => null);
+    if (share && typeof share === 'object') return { ...share, card: cardUrl(project) };
+  }
+  return null;
+}
+
+async function json(res) {
+  if (!res || !res.ok) return null;
+  return res.json();
+}
+
 /** The share, from a 60-second edge cache so a busy group chat doesn't ask the database each time. */
 async function readShare(token, ctx) {
   const cache = caches.default;
   const key = new Request(`https://share-preview.cache/${token}`);
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_share_link`, {
-    method: 'POST',
-    headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_token: token }),
-  });
-  if (!res.ok) return null;
-  const share = await res.json();
-  if (!share || typeof share !== 'object') return null;
+  const share = await firstShare(async (call) => json(await call('get_share_link', { p_token: token })));
+  if (!share) return null;
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(share), { headers: { 'Cache-Control': 'max-age=60' } })));
   return share;
 }
@@ -157,19 +178,13 @@ async function readShareByName(args, ctx) {
   const key = new Request(`https://share-preview.cache/n/${args.p_kind}/${args.p_username}${day}/${encodeURIComponent(args.p_id)}`);
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const call = (name, body) =>
-    fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
-      method: 'POST',
-      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
   const { p_date, ...plain } = args;
-  // A dated recipe link: the recipe as it was that day; if the server can't answer that, as it is now.
-  let res = p_date ? await call('get_share_link_on', args) : null;
-  if (!res || !res.ok) res = await call('get_share_link_by_name', plain);
-  if (!res.ok) return null;
-  const share = await res.json();
-  if (!share || typeof share !== 'object') return null;
+  const share = await firstShare(async (call) => {
+    // A dated recipe link: the recipe as it was that day; if the server can't answer that, as it is now.
+    const dated = p_date ? await call('get_share_link_on', args).then(json).catch(() => null) : null;
+    return dated || json(await call('get_share_link_by_name', plain));
+  });
+  if (!share) return null;
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(share), { headers: { 'Cache-Control': 'max-age=60' } })));
   return share;
 }
@@ -224,7 +239,7 @@ export function previewFor(share, token) {
   return {
     title: name,
     description: `${who} shared their cookbook · ${count === 1 ? '1 recipe' : `${count} recipes`}. ${LIBRARY_NOTE}`,
-    image: /^[a-f0-9]{32}$/.test(token || '') ? `${SHARE_CARD_URL}?t=${token}` : '',
+    image: /^[a-f0-9]{32}$/.test(token || '') ? `${share.card || cardUrl(PROJECTS[0])}?t=${token}` : '',
   };
 }
 
