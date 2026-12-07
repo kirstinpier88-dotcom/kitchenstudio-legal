@@ -9,7 +9,7 @@
   // Production first (the App Store app saves its shares there, on Kitchen Studio's own address
   // since 7 Dec 2026), then Dev, where links sent from test builds before launch live.
   var PROJECTS = [
-    { url: 'https://auth.kitchenstudioapp.co', key: '__PROD_KEY__' },
+    { url: 'https://auth.kitchenstudioapp.co', key: 'sb_publishable_ZNGTLO5pc5368ISrvOR7dw_ehtfkKhj' },
     { url: 'https://hkomjgcujhnuasrmbjxw.supabase.co', key: 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0' },
   ];
   // The project the share was found on (its card picture is drawn there too).
