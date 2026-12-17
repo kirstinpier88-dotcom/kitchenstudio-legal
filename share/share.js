@@ -6,11 +6,10 @@
   'use strict';
   // Public values, safe to publish: the publishable key can only call what the database allows
   // signed-out visitors to call (here, reading one share by its code).
-  // Production first (the App Store app saves its shares there, on Kitchen Studio's own address
-  // since 7 Dec 2026), then Dev, where links sent from test builds before launch live.
+  // Production only (the App Store app saves its shares there, on Kitchen Studio's own address
+  // since 7 Dec 2026). The public site no longer asks the Dev test database (Kay, 17 Dec 2026).
   var PROJECTS = [
     { url: 'https://auth.kitchenstudioapp.co', key: 'sb_publishable_ZNGTLO5pc5368ISrvOR7dw_ehtfkKhj' },
-    { url: 'https://hkomjgcujhnuasrmbjxw.supabase.co', key: 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0' },
   ];
   // The project the share was found on (its card picture is drawn there too).
   var found = PROJECTS[0];
@@ -236,7 +235,7 @@
       .catch(function () { return rpcAt(project, 'get_share_link_by_name', plain); });
   }
 
-  // Production, then Dev. Errors only count when no project has the share.
+  // Production. Errors only count when no project has the share.
   function lookup(i, failed) {
     if (i >= PROJECTS.length) return failed ? Promise.reject(new Error('unreachable')) : Promise.resolve(null);
     return askProject(PROJECTS[i]).then(

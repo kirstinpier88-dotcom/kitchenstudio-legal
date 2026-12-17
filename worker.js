@@ -11,11 +11,10 @@
 
 // Public values, the same ones share/share.js uses: the publishable key can only call what the
 // database lets signed-out visitors call (reading one share by its code).
-// Production first (the App Store app saves its shares there, on Kitchen Studio's own address since
-// 7 Dec 2026), then Dev, where links sent from test builds before launch live, so those keep working.
+// Production only (the App Store app saves its shares there, on Kitchen Studio's own address since
+// 7 Dec 2026). The public site no longer asks the Dev test database (Kay, 17 Dec 2026, review D7).
 const PROJECTS = [
   { url: 'https://auth.kitchenstudioapp.co', key: 'sb_publishable_ZNGTLO5pc5368ISrvOR7dw_ehtfkKhj' },
-  { url: 'https://hkomjgcujhnuasrmbjxw.supabase.co', key: 'sb_publishable_2FDMLyNUn3Wp8k77egZIyg_HGWnlWw0' },
 ];
 
 // The file Apple reads to let links open the app. Served from .well-known/ as before; if that ever
